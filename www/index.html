@@ -3,77 +3,239 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>VONIX Party — Live Audio & Video</title>
+  <title>VONIX BY BRGS — Live Party Room</title>
   <style>
-    :root{--bg:#0d0919;--card:#19122e;--acc:#8b5cf6;--acc2:#ec4899;--txt:#f5f3ff;--mut:#a79ec7}
-    *{box-sizing:border-box;font-family:system-ui,sans-serif}
-    body{margin:0;background:radial-gradient(circle at top,#241547,var(--bg) 60%);color:var(--txt);min-height:100vh;padding:14px}
+    :root{
+      --bg:#0b0716;--card:#17102c;--card2:#21163f;--acc:#8b5cf6;--acc2:#ec4899;
+      --gold:#f59e0b;--txt:#f8f7ff;--mut:#a79ec7;--ok:#22c55e;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{
+      margin:0;min-height:100vh;padding:14px;color:var(--txt);
+      background:radial-gradient(circle at 20% 0%,#351b68 0%,var(--bg) 58%);
+    }
     .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-    .badge{background:rgba(236,72,153,.18);border:1px solid var(--acc2);padding:6px 10px;border-radius:999px;font-size:12px}
-    .stage{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px;margin-bottom:12px}
-    video{width:100%;height:210px;object-fit:cover;border-radius:12px;background:#07050e}
-    .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-    .seat{background:#120c24;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 6px;text-align:center;font-size:12px}
-    .seat.live{border-color:var(--acc);box-shadow:0 0 12px rgba(139,92,246,.35)}
-    .av{width:42px;height:42px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));font-weight:700}
+    .brand b{font-size:17px;letter-spacing:.3px}
+    .brand small{display:block;color:var(--mut);font-size:12px}
+    .pill{
+      padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;
+      background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    }
+    .pill.live{background:rgba(34,197,94,.18);border-color:var(--ok);color:#86efac}
+
+    .stage{
+      position:relative;overflow:hidden;border-radius:20px;padding:12px;
+      background:linear-gradient(180deg,rgba(139,92,246,.22),rgba(23,16,44,.96));
+      border:1px solid rgba(255,255,255,.12);margin-bottom:12px;
+    }
+    .video-wrap{
+      position:relative;height:205px;border-radius:14px;overflow:hidden;
+      background:linear-gradient(135deg,#1b1035,#0e091d);
+      display:flex;align-items:center;justify-content:center;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    video{width:100%;height:100%;object-fit:cover;display:none}
+    video.active{display:block}
+    .placeholder{text-align:center;padding:16px}
+    .ring{
+      width:74px;height:74px;border-radius:50%;margin:0 auto 10px;
+      display:grid;place-items:center;font-size:26px;font-weight:800;
+      background:linear-gradient(135deg,var(--acc),var(--acc2));
+      box-shadow:0 0 0 6px rgba(139,92,246,.22);
+    }
+    .banner{
+      position:absolute;left:10px;right:10px;top:10px;padding:8px 12px;
+      border-radius:12px;font-size:12px;font-weight:700;display:none;
+      background:linear-gradient(90deg,rgba(236,72,153,.92),rgba(139,92,246,.92));
+      box-shadow:0 8px 24px rgba(0,0,0,.35);
+    }
+    .banner.show{display:block}
+
+    .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+    .seat{
+      background:var(--card);border:1px solid rgba(255,255,255,.09);
+      border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;
+      transition:.15s transform,.15s border-color;
+    }
+    .seat.active{border-color:var(--gold);background:var(--card2);transform:translateY(-1px)}
+    .av{
+      width:40px;height:40px;border-radius:50%;margin:0 auto 6px;
+      display:grid;place-items:center;font-weight:800;font-size:14px;
+      background:linear-gradient(135deg,#3b286b,#1e1438);
+      border:2px solid rgba(255,255,255,.15);
+    }
+    .seat.active .av{
+      background:linear-gradient(135deg,var(--acc),var(--acc2));
+      border-color:#fde68a;
+    }
+    .seat .name{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .seat .sub{font-size:10px;color:var(--mut);margin-top:2px}
+
     .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-    button{border:0;border-radius:12px;padding:11px;font-weight:600;color:#fff;background:var(--acc);cursor:pointer}
-    button.sec{background:#291e4a}
-    button.gift{background:linear-gradient(90deg,var(--acc2),var(--acc))}
-    .chat{background:var(--card);border-radius:16px;padding:10px;max-height:170px;overflow:auto;font-size:13px}
-    .msg{margin:5px 0;color:var(--mut)}.msg b{color:var(--txt)}
+    button{
+      border:0;border-radius:13px;padding:12px 8px;font-weight:700;font-size:13px;
+      color:#fff;background:var(--acc);cursor:pointer;
+    }
+    button.off{background:#281d49;color:#ddd6fe}
+    button.gift{background:linear-gradient(90deg,var(--acc2),var(--gold))}
+
+    .chat{
+      background:var(--card);border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;padding:10px;height:150px;overflow:auto;font-size:13px;
+    }
+    .msg{margin:5px 0;line-height:1.35;color:var(--mut)}
+    .msg b{color:var(--txt)}
     .row{display:flex;gap:8px;margin-top:8px}
-    input{flex:1;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#120c24;color:#fff;padding:10px}
+    input{
+      flex:1;border-radius:13px;border:1px solid rgba(255,255,255,.14);
+      background:#120b24;color:#fff;padding:11px 12px;outline:none;
+    }
   </style>
 </head>
 <body>
   <div class="top">
-    <div><b>VONIX BY BRGS</b><div style="font-size:12px;color:var(--mut)">Room #108 • Audio & Video Party</div></div>
-    <span class="badge" id="status">Offline</span>
+    <div class="brand">
+      <b>VONIX BY BRGS</b>
+      <small id="roomSub">Room #108 • Host BR Stage</small>
+    </div>
+    <span class="pill" id="status">Offline</span>
   </div>
 
   <div class="stage">
-    <video id="cam" autoplay playsinline muted></video>
+    <div class="video-wrap">
+      <div class="banner" id="banner"></div>
+      <video id="cam" autoplay playsinline muted></video>
+      <div class="placeholder" id="placeholder">
+        <div class="ring" id="stageAv">BR</div>
+        <div style="font-weight:700;font-size:14px" id="stageTitle">Camera Off • Audio Stage Ready</div>
+        <div style="font-size:12px;color:var(--mut);margin-top:4px">Mic/Cam on karein ya kisi seat par tap karein</div>
+      </div>
+    </div>
     <div class="seats" id="seats"></div>
   </div>
 
   <div class="controls">
-    <button id="micBtn">Mic: Off</button>
-    <button class="sec" id="camBtn">Cam: Off</button>
+    <button class="off" id="micBtn">Mic: Off</button>
+    <button class="off" id="camBtn">Cam: Off</button>
     <button class="gift" id="giftBtn">Send Rose</button>
   </div>
 
   <div class="chat" id="chat">
-    <div class="msg"><b>System:</b> Party room ready. Mic/Cam test local preview ke liye chalega.</div>
+    <div class="msg"><b>System:</b> Room ready. Real multi-user call ke liye Agora/WebRTC SDK jorna hoga.</div>
   </div>
+
   <div class="row">
     <input id="inp" placeholder="Message likho..." />
     <button id="sendBtn">Send</button>
   </div>
 
   <script>
+    const seatData = [
+      {name:'Host BR', tag:'Host'},
+      {name:'Seat 2', tag:'Open'},
+      {name:'Seat 3', tag:'Open'},
+      {name:'Seat 4', tag:'Open'},
+      {name:'Seat 5', tag:'Open'},
+      {name:'Seat 6', tag:'Open'},
+      {name:'Seat 7', tag:'Open'},
+      {name:'Seat 8', tag:'Open'}
+    ];
+    let activeSeat = 0, stream = null, micOn = false, camOn = false, bannerTimer = null;
+
     const seatsEl = document.getElementById('seats');
-    const names = ['Host BR','Seat 2','Seat 3','Seat 4','Seat 5','Seat 6','Seat 7','Seat 8'];
-    names.forEach((n,i)=>{
-      const d=document.createElement('div');
-      d.className='seat'+(i===0?' live':'');
-      d.innerHTML=`<div class="av">${n[0]}</div><div>${n}</div><div style="color:#a79ec7;font-size:10px">${i===0?'Speaking':'Empty'}</div>`;
-      seatsEl.appendChild(d);
-    });
-    let stream, micOn=false, camOn=false;
-    const status=document.getElementById('status'), cam=document.getElementById('cam'), chat=document.getElementById('chat');
-    const addMsg=(u,t)=>{const m=document.createElement('div');m.className='msg';m.innerHTML=`<b>${u}:</b> ${t}`;chat.appendChild(m);chat.scrollTop=chat.scrollHeight;};
-    async function ensureStream(){
-      if(!stream) stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
-      stream.getAudioTracks().forEach(t=>t.enabled=micOn);
-      stream.getVideoTracks().forEach(t=>t.enabled=camOn);
-      cam.srcObject=camOn?stream:null;
-      status.textContent=(micOn||camOn)?'Live Preview':'Ready';
+    const camEl = document.getElementById('cam');
+    const phEl = document.getElementById('placeholder');
+    const statusEl = document.getElementById('status');
+    const chatEl = document.getElementById('chat');
+    const bannerEl = document.getElementById('banner');
+    const micBtn = document.getElementById('micBtn');
+    const camBtn = document.getElementById('camBtn');
+
+    function addMsg(u, t){
+      const d = document.createElement('div');
+      d.className = 'msg';
+      d.innerHTML = `<b>${u}:</b> ${t}`;
+      chatEl.appendChild(d);
+      chatEl.scrollTop = chatEl.scrollHeight;
     }
-    document.getElementById('micBtn').onclick=async()=>{try{micOn=!micOn;await ensureStream();micBtn.textContent='Mic: '+(micOn?'On':'Off');}catch(e){addMsg('Error','Permission allow karein');}};
-    document.getElementById('camBtn').onclick=async()=>{try{camOn=!camOn;await ensureStream();camBtn.textContent='Cam: '+(camOn?'On':'Off');}catch(e){addMsg('Error','Camera permission allow karein');}};
-    document.getElementById('giftBtn').onclick=()=>addMsg('Gift','ॐBR BHANU ne Rose bheja');
-    document.getElementById('sendBtn').onclick=()=>{const v=inp.value.trim();if(!v)return;addMsg('You',v);inp.value='';};
+
+    function showBanner(text){
+      bannerEl.textContent = text;
+      bannerEl.classList.add('show');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => bannerEl.classList.remove('show'), 2600);
+    }
+
+    function renderSeats(){
+      seatsEl.innerHTML = '';
+      seatData.forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = 'seat' + (i === activeSeat ? ' active' : '');
+        const label = i === activeSeat ? (micOn ? 'Speaking' : 'On Seat') : s.tag;
+        div.innerHTML = `<div class="av">${s.name[0]}</div><div class="name">${s.name}</div><div class="sub">${label}</div>`;
+        div.onclick = () => {
+          activeSeat = i;
+          document.getElementById('roomSub').textContent = `Room #108 • ${s.name} Stage`;
+          document.getElementById('stageAv').textContent = s.name.slice(0,2).toUpperCase();
+          if (!camOn) document.getElementById('stageTitle').textContent = `${s.name} selected • Audio Stage Ready`;
+          renderSeats();
+        };
+        seatsEl.appendChild(div);
+      });
+    }
+
+    async function toggleMedia(kind){
+      const wantAudio = kind === 'mic' ? !micOn : micOn;
+      const wantVideo = kind === 'cam' ? !camOn : camOn;
+      try {
+        if ((wantAudio || wantVideo) && !stream) {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true },
+            video: { facingMode: 'user' }
+          });
+        }
+        micOn = wantAudio;
+        camOn = wantVideo;
+        if (stream) {
+          stream.getAudioTracks().forEach(t => t.enabled = micOn);
+          stream.getVideoTracks().forEach(t => t.enabled = camOn);
+        }
+        if (camOn && stream) {
+          camEl.srcObject = stream;
+          camEl.classList.add('active');
+          phEl.style.display = 'none';
+        } else {
+          camEl.classList.remove('active');
+          phEl.style.display = 'block';
+        }
+        micBtn.textContent = 'Mic: ' + (micOn ? 'On' : 'Off');
+        camBtn.textContent = 'Cam: ' + (camOn ? 'On' : 'Off');
+        micBtn.classList.toggle('off', !micOn);
+        camBtn.classList.toggle('off', !camOn);
+        const live = micOn || camOn;
+        statusEl.textContent = live ? 'Live' : 'Offline';
+        statusEl.classList.toggle('live', live);
+        renderSeats();
+      } catch (err) {
+        addMsg('Error', `${err.name || 'MediaError'}: ${err.message || 'Permission block hai'}`);
+      }
+    }
+
+    micBtn.onclick = () => toggleMedia('mic');
+    camBtn.onclick = () => toggleMedia('cam');
+    document.getElementById('giftBtn').onclick = () => {
+      const txt = `Rose gift sent on ${seatData[activeSeat].name}`;
+      showBanner('🌹 ' + txt);
+      addMsg('Gift', txt);
+    };
+    document.getElementById('sendBtn').onclick = () => {
+      const inp = document.getElementById('inp');
+      const v = inp.value.trim();
+      if (!v) return;
+      addMsg(seatData[activeSeat].name, v);
+      inp.value = '';
+    };
+    renderSeats();
   </script>
 </body>
 </html>
