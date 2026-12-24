@@ -1,0 +1,14 @@
+{
+  "app": "VONIX BY BRGS",
+  "owner": "BRGS ENTERPRISES",
+  "roles": [
+    { "id": "owner", "title": "Founder & Host", "badge": "BRGS-GOLD" },
+    { "id": "cohost", "title": "Co-Host", "badge": "VIP-STAGE" },
+    { "id": "vip", "title": "VIP Member", "badge": "SVIP-AURA" },
+    { "id": "listener", "title": "Guest", "badge": "PARTY-PASS" }
+  ],
+  "cosmetics": {
+    "frames": ["neon-cyan", "royal-gold", "rose-aura"],
+    "effects": ["spark-entry", "mic-wave", "gift-burst"]
+  }
+}
