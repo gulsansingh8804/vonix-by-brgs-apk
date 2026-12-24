@@ -1,503 +1,79 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VONIX BY BRGS — Live Voice Chat & Party Rooms</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VONIX Party — Live Audio & Video</title>
   <style>
-    :root {
-      --bg: #080713;
-      --panel: #141129;
-      --panel-2: #1d183b;
-      --gold: #ffd166;
-      --pink: #ff4ecd;
-      --cyan: #38f2ff;
-      --blue: #2d7dff;
-      --green: #2ee59d;
-      --text: #f6f5ff;
-      --muted: #9e98c2;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
-    .app {
-      width: 100%; max-width: 430px; min-height: 100vh; position: relative;
-      background: radial-gradient(circle at top, #23184d 0%, var(--bg) 58%);
-      padding-bottom: 92px; overflow-x: hidden;
-    }
-    header {
-      position: sticky; top: 0; z-index: 20; padding: 10px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(11, 9, 24, 0.94); backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .brand-wrap { display: flex; align-items: center; gap: 8px; }
-    .logo-badge {
-      width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center;
-      font-weight: 900; font-size: 14px; color: #090814;
-      background: linear-gradient(135deg, var(--cyan), var(--pink), var(--gold));
-      box-shadow: 0 0 14px rgba(255, 78, 205, 0.45);
-    }
-    .brand-title { font-weight: 900; font-size: 14px; letter-spacing: .4px; }
-    .brand-sub { font-size: 10px; color: var(--gold); font-weight: 600; }
-    select, .pill {
-      background: var(--panel); color: var(--text);
-      border: 1px solid rgba(255,209,102,0.35); border-radius: 999px;
-      padding: 6px 10px; font-size: 11px; cursor: pointer;
-    }
-    .selectors { display: flex; gap: 6px; padding: 10px 12px 0; }
-    .selectors select { flex: 1; border-radius: 12px; padding: 8px; font-weight: 600; }
-    .screen { display: none; padding: 12px; }
-    .screen.active { display: block; }
-    .card {
-      background: linear-gradient(160deg, var(--panel-2), var(--panel));
-      border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 12px; margin-bottom: 12px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
-    }
-    .room-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 6px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip { font-size: 10px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--cyan); }
-
-    /* Rocket Target Lv.1-Lv.5 */
-    .rocket-box {
-      display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px;
-      background: linear-gradient(135deg, rgba(255,78,205,0.14), rgba(56,242,255,0.1));
-      border: 1px solid rgba(255,209,102,0.35); margin-bottom: 12px;
-    }
-    .rocket-ico { font-size: 32px; transition: transform .6s cubic-bezier(.2,.9,.3,1); }
-    .rocket-ico.launch { transform: translateY(-48px) scale(1.3); }
-    .bar-wrap { height: 8px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-top: 4px; }
-    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--pink), var(--gold)); transition: width .3s ease; }
-
-    /* 3D 15-Seat Sofa Grid */
-    .seats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .seat {
-      position: relative; text-align: center; padding: 12px 6px 10px; border-radius: 20px;
-      background: linear-gradient(165deg, #2b2454, #120f24);
-      border: 1.5px solid rgba(255, 209, 102, 0.55);
-      box-shadow: 0 10px 18px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.22);
-      cursor: pointer; transition: transform .15s ease, box-shadow .2s ease;
-    }
-    .seat:active { transform: scale(.96); }
-    .seat.occupied { border-color: var(--cyan); box-shadow: 0 0 16px rgba(56,242,255,0.35); }
-    .seat.locked { opacity: .65; border-style: dashed; }
-    .sofa { font-size: 28px; filter: drop-shadow(0 6px 8px rgba(255,209,102,0.35)); }
-    .seat-num { font-size: 11px; color: var(--gold); font-weight: 800; margin-top: 4px; }
-    .seat-user { font-size: 10px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    /* Room Bottom Controls */
-    .room-controls { display: flex; gap: 6px; margin-top: 12px; }
-    .room-controls input { flex: 1; background: var(--panel); border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; color: var(--text); padding: 8px 12px; font-size: 12px; }
-
-    /* Messages */
-    .filters { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
-    .pill.active { background: linear-gradient(135deg, var(--pink), var(--gold)); color: #111; font-weight: 800; border-color: transparent; }
-    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-    .qcard {
-      position: relative; background: var(--panel); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px; padding: 10px 4px; text-align: center; font-size: 10px; cursor: pointer;
-    }
-    .dot-badge {
-      position: absolute; top: 5px; right: 6px; background: #ff3b5c; color: #fff;
-      font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
-    }
-    .msg-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px; border-radius: 14px; background: rgba(255,255,255,0.04); margin-bottom: 8px;
-    }
-    .avatar-ring {
-      width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--blue), var(--gold)); font-weight: 800; color: #090814;
-    }
-
-    /* VIP 1-25 & Roles */
-    .vip-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
-    .vip-btn {
-      padding: 9px 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
-      background: var(--panel); color: var(--text); font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-    .vip-btn.svip-class { border-color: var(--pink); box-shadow: 0 0 10px rgba(255,78,205,0.32); }
-    .vip-btn.active { outline: 2px solid var(--gold); background: rgba(255,209,102,0.18); }
-    .roles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .role-card {
-      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 14px; padding: 9px; cursor: pointer;
-    }
-    .role-card.active { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,209,102,0.28); }
-    .role-badge { font-size: 9px; color: var(--gold); font-weight: 800; letter-spacing: .5px; }
-    .role-title { font-size: 12px; font-weight: 700; margin-top: 2px; }
-    .role-sub { font-size: 10px; color: var(--muted); }
-
-    /* Form Controls */
-    .field { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: #0d0b1c; color: var(--text); margin-top: 6px; font-size: 12px; }
-    .btn-gold {
-      margin-top: 8px; width: 100%; padding: 10px; border-radius: 12px; border: none; font-weight: 800; font-size: 12px;
-      background: linear-gradient(90deg, var(--gold), var(--pink)); color: #0b0918; cursor: pointer;
-    }
-    .btn-sm { padding: 7px 12px; border-radius: 999px; border: none; font-weight: 800; font-size: 11px; background: linear-gradient(90deg, var(--cyan), var(--blue)); color: #080713; cursor: pointer; }
-    .stat-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .stat-box { background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px; }
-    .stat-val { font-size: 15px; font-weight: 900; color: var(--gold); }
-    .stat-lbl { font-size: 10px; color: var(--muted); }
-
-    /* Entry Overlay */
-    .entry-overlay {
-      position: fixed; inset: 0; z-index: 50; display: none; place-items: center;
-      background: radial-gradient(circle, rgba(255,78,205,0.28), rgba(8,7,19,0.92));
-      backdrop-filter: blur(6px);
-    }
-    .entry-overlay.show { display: grid; animation: popIn .25s ease; }
-    .entry-box {
-      width: 88%; max-width: 360px; text-align: center; padding: 24px 18px; border-radius: 24px;
-      background: linear-gradient(155deg, #24194d, #0d0a1b);
-      border: 2px solid var(--gold); box-shadow: 0 0 36px rgba(255,209,102,0.45);
-    }
-    @keyframes popIn { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-    /* 3D Bottom Nav */
-    nav {
-      position: fixed; bottom: 0; width: 100%; max-width: 430px; z-index: 30;
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-      padding: 8px 6px 12px; background: rgba(11, 9, 24, 0.96); backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(255,255,255,0.1);
-    }
-    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; cursor: pointer; }
-    .nav-btn .ico {
-      width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 17px;
-      background: linear-gradient(145deg, #2c2557, #131026);
-      box-shadow: 0 5px 12px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.2);
-    }
-    .nav-btn.active { color: var(--gold); font-weight: 700; }
-    .nav-btn.active .ico { background: linear-gradient(145deg, var(--pink), var(--gold)); color: #0b0918; }
+    :root{--bg:#0d0919;--card:#19122e;--acc:#8b5cf6;--acc2:#ec4899;--txt:#f5f3ff;--mut:#a79ec7}
+    *{box-sizing:border-box;font-family:system-ui,sans-serif}
+    body{margin:0;background:radial-gradient(circle at top,#241547,var(--bg) 60%);color:var(--txt);min-height:100vh;padding:14px}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .badge{background:rgba(236,72,153,.18);border:1px solid var(--acc2);padding:6px 10px;border-radius:999px;font-size:12px}
+    .stage{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px;margin-bottom:12px}
+    video{width:100%;height:210px;object-fit:cover;border-radius:12px;background:#07050e}
+    .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+    .seat{background:#120c24;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 6px;text-align:center;font-size:12px}
+    .seat.live{border-color:var(--acc);box-shadow:0 0 12px rgba(139,92,246,.35)}
+    .av{width:42px;height:42px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));font-weight:700}
+    .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+    button{border:0;border-radius:12px;padding:11px;font-weight:600;color:#fff;background:var(--acc);cursor:pointer}
+    button.sec{background:#291e4a}
+    button.gift{background:linear-gradient(90deg,var(--acc2),var(--acc))}
+    .chat{background:var(--card);border-radius:16px;padding:10px;max-height:170px;overflow:auto;font-size:13px}
+    .msg{margin:5px 0;color:var(--mut)}.msg b{color:var(--txt)}
+    .row{display:flex;gap:8px;margin-top:8px}
+    input{flex:1;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#120c24;color:#fff;padding:10px}
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand-wrap">
-        <div class="logo-badge">VX</div>
-        <div>
-          <div class="brand-title">VONIX BY BRGS</div>
-          <div class="brand-sub" id="activeRoleTag">CS टीम • VIP 16 (SVIP-Class)</div>
-        </div>
-      </div>
-      <button class="pill" onclick="triggerEntry()">✨ Entry</button>
-    </header>
-
-    <div class="selectors">
-      <select id="countrySelect" onchange="onCountryChange()"></select>
-      <select id="langSelect" onchange="renderRoomMeta()"></select>
-    </div>
-
-    <!-- HOME: 3D 15-Seat Room + Rocket Lv.1-Lv.5 -->
-    <section id="home" class="screen active">
-      <div class="card">
-        <div class="room-meta">
-          <b id="roomScopeText">ALL Countries</b>
-          <span class="pill" id="roomCodeBadge">ALL</span>
-        </div>
-        <div class="chips" id="langChips"></div>
-      </div>
-
-      <div class="rocket-box">
-        <div class="rocket-ico" id="rocketIco">🚀</div>
-        <div style="flex:1;">
-          <div class="room-meta">
-            <b id="rocketLevelTxt">Room Rocket Lv.1</b>
-            <span style="font-size:11px;color:var(--gold);" id="rocketCoinsTxt">0 / 1000</span>
-          </div>
-          <div class="bar-wrap"><div class="bar" id="rocketBar"></div></div>
-        </div>
-        <button class="btn-sm" onclick="sendGift(350)">🎁 +350</button>
-      </div>
-
-      <div class="seats" id="seatGrid"></div>
-
-      <div class="room-controls">
-        <input id="chatInput" placeholder="Say hi in room..." />
-        <button class="btn-sm" onclick="sendRoomChat()">Send</button>
-        <button class="pill" onclick="toggleMic(this)">🎙️</button>
-      </div>
-      <div id="roomLog" style="font-size:11px;color:var(--cyan);margin-top:8px;"></div>
-    </section>
-
-    <!-- GAMES -->
-    <section id="games" class="screen">
-      <div class="card">
-        <b>Party Mini-Games</b>
-        <p style="font-size:12px;color:var(--muted);">Dice, Lucky Wheel, Slot & PK Battle (server-ready hooks).</p>
-        <button class="btn-gold" onclick="triggerEntry('🎲 Dice / Lucky Wheel Launch')">Start Party Game</button>
-      </div>
-    </section>
-
-    <!-- MOMENTS -->
-    <section id="moments" class="screen">
-      <div class="card">
-        <b>Moments Feed</b>
-        <p id="momentsMeta" style="font-size:12px;color:var(--muted);"></p>
-      </div>
-    </section>
-
-    <!-- MESSAGES -->
-    <section id="messages" class="screen">
-      <div class="filters" id="msgFilters">
-        <button class="pill active" onclick="filterMsg('All', this)">All</button>
-        <button class="pill" onclick="filterMsg('Online', this)">Online</button>
-        <button class="pill" onclick="filterMsg('Most Chatted', this)">Most Chatted</button>
-        <button class="pill" onclick="filterMsg('Unread', this)">Unread</button>
-      </div>
-      <div class="quick-grid">
-        <div class="qcard"><span class="dot-badge">3</span>🔔<br/>Notifications</div>
-        <div class="qcard">💬<br/>My Chat Room</div>
-        <div class="qcard"><span class="dot-badge">•</span>🌐<br/>Moments</div>
-        <div class="qcard">🛡️<br/>VONIX Team</div>
-      </div>
-      <div id="msgList"></div>
-    </section>
-
-    <!-- ME: VIP 1-25, Official Roles, Earning Wallet & Merchant/Coin Seller -->
-    <section id="me" class="screen">
-      <div class="card">
-        <div class="room-meta">
-          <b>Earning & Agency Wallet</b>
-          <span class="pill" style="color:var(--green);">Live Demo</span>
-        </div>
-        <div class="stat-row">
-          <div class="stat-box"><div class="stat-val" id="earnBal">₹12,450</div><div class="stat-lbl">Host / Agency Earning</div></div>
-          <div class="stat-box"><div class="stat-val" id="sellerPool">50,000</div><div class="stat-lbl">Coin Seller Pool</div></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="room-meta">
-          <b>VIP 1–25 (No Separate SVIP Tab)</b>
-          <span class="pill">16–25 SVIP-Class</span>
-        </div>
-        <div class="vip-grid" id="vipGrid"></div>
-        <div id="vipSummary" style="font-size:12px;color:var(--gold);margin-top:10px;"></div>
-      </div>
-
-      <div class="card">
-        <b>Official Roles, Frames, Badges & Unique Entries</b>
-        <div class="roles-grid" id="rolesGrid"></div>
-        <button class="btn-gold" onclick="triggerEntry()">Preview Frame + Badge + Entry</button>
-      </div>
-
-      <div class="card">
-        <b>Merchant & Coin Seller Onboarding</b>
-        <div style="font-size:11px;color:var(--cyan);margin-top:4px;">Status: <b id="mStatus">Not Applied</b></div>
-        <input class="field" id="mName" placeholder="Merchant / Agency Name (e.g. BRGS Coins)" />
-        <select class="field" id="mRole">
-          <option value="Merchant">Become Merchant</option>
-          <option value="Coin Seller">Become Coin Seller</option>
-        </select>
-        <button class="btn-gold" onclick="applyMerchant()">Activate Role</button>
-        <input class="field" id="targetUid" placeholder="User ID (e.g. ID:74824605)" />
-        <input class="field" id="transferAmt" type="number" value="1000" />
-        <button class="btn-gold" onclick="transferCoins()">Send Coins from Pool</button>
-        <div id="mLog" style="font-size:11px;color:var(--gold);margin-top:6px;"></div>
-      </div>
-    </section>
-
-    <nav>
-      <button class="nav-btn active" onclick="openTab('home', this)"><span class="ico">🏠</span>Home</button>
-      <button class="nav-btn" onclick="openTab('games', this)"><span class="ico">🎮</span>Games</button>
-      <button class="nav-btn" onclick="openTab('moments', this)"><span class="ico">🪐</span>Moments</button>
-      <button class="nav-btn" onclick="openTab('messages', this)"><span class="ico">💬</span>Messages</button>
-      <button class="nav-btn" onclick="openTab('me', this)"><span class="ico">👑</span>Me</button>
-    </nav>
+  <div class="top">
+    <div><b>VONIX BY BRGS</b><div style="font-size:12px;color:var(--mut)">Room #108 • Audio & Video Party</div></div>
+    <span class="badge" id="status">Offline</span>
   </div>
 
-  <div class="entry-overlay" id="entryOverlay" onclick="this.classList.remove('show')">
-    <div class="entry-box">
-      <div style="font-size:38px;">👑⚡🛋️</div>
-      <div id="entryTitle" style="font-size:18px;font-weight:900;color:var(--gold);margin-top:8px;"></div>
-      <div id="entrySub" style="font-size:12px;color:var(--cyan);margin-top:6px;"></div>
-      <div style="font-size:11px;color:var(--muted);margin-top:10px;">Tap anywhere to close</div>
-    </div>
+  <div class="stage">
+    <video id="cam" autoplay playsinline muted></video>
+    <div class="seats" id="seats"></div>
+  </div>
+
+  <div class="controls">
+    <button id="micBtn">Mic: Off</button>
+    <button class="sec" id="camBtn">Cam: Off</button>
+    <button class="gift" id="giftBtn">Send Rose</button>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="msg"><b>System:</b> Party room ready. Mic/Cam test local preview ke liye chalega.</div>
+  </div>
+  <div class="row">
+    <input id="inp" placeholder="Message likho..." />
+    <button id="sendBtn">Send</button>
   </div>
 
   <script>
-    const COUNTRIES = {
-      ALL: { name: "ALL Countries", code: "ALL", flag: "🌐", langs: ["All Languages"] },
-      IN:  { name: "India", code: "+91", flag: "🇮🇳", langs: ["All IN","Hindi","English","Bengali","Telugu","Marathi","Tamil","Urdu","Gujarati","Kannada","Malayalam","Odia","Punjabi","Assamese","Maithili","Santali","Kashmiri","Nepali","Sindhi","Konkani","Dogri","Manipuri","Bodo","Sanskrit"] },
-      PK:  { name: "Pakistan", code: "+92", flag: "🇵🇰", langs: ["All PK","Urdu","English","Punjabi","Sindhi","Pashto","Balochi","Saraiki","Brahui","Khowar","Hindko"] },
-      BD:  { name: "Bangladesh", code: "+880", flag: "🇧🇩", langs: ["All BD","Bengali","English","Chittagonian","Sylheti","Chakma"] },
-      CN:  { name: "China", code: "+86", flag: "🇨🇳", langs: ["All CN","Mandarin","Cantonese","Wu","Min Nan","Uyghur","Tibetan","Mongolian","Zhuang"] },
-      JP:  { name: "Japan", code: "+81", flag: "🇯🇵", langs: ["All JP","Japanese","English","Ryukyuan"] },
-      US:  { name: "United States", code: "+1", flag: "🇺🇸", langs: ["All US","English","Spanish","Chinese","Tagalog","Vietnamese","Arabic","French","Korean"] }
-    };
-
-    const ROLES = [
-      { id: "cs_team", label: "CS टीम", frame: "Wing Crown DP", entry: "CS Pulse Gate" },
-      { id: "agency_leader", label: "एजेंसी लीडर", frame: "3D Leader Crest", entry: "Leader Crest Drop" },
-      { id: "agency", label: "एजेंसी", frame: "Agency Emblem", entry: "Agency Banner" },
-      { id: "manager", label: "मैनेजर", frame: "Manager Gold", entry: "Spotlight Entry" },
-      { id: "global_manager", label: "ग्लोबल मैनेजर", frame: "Global Orbit", entry: "Ring Warp" },
-      { id: "coin_seller", label: "कॉइन सेलर", frame: "Vault Rim", entry: "Coin Vault Burst" },
-      { id: "super_admin", label: "सुपर एडमिन", frame: "Throne Frame", entry: "Eclipse Entrance" },
-      { id: "admin", label: "एडमिन", frame: "Admin Shield", entry: "Scanline Entry" },
-      { id: "bd", label: "BD", frame: "BD Prism", entry: "Wave Crest" }
-    ];
-
-    const MESSAGES = [
-      { name: "Maya", text: "Online • Voice invite", tag: "Online", unread: true, chatted: true },
-      { name: "Zoha", text: "Sent a 3D sofa gift", tag: "Online", unread: false, chatted: true },
-      { name: "Aarav", text: "Room ready in India feed", tag: "Most Chatted", unread: true, chatted: true },
-      { name: "CS Support", text: "Official verification active", tag: "Unread", unread: true, chatted: false }
-    ];
-
-    let currentVip = 16, currentRole = ROLES[0], targetCoins = 0, rocketLv = 1, sellerPool = 50000;
-
-    const cSel = document.getElementById("countrySelect");
-    const lSel = document.getElementById("langSelect");
-    Object.entries(COUNTRIES).forEach(([k, v]) => {
-      cSel.innerHTML += `<option value="${k}">${v.flag} ${v.name} (${v.code})</option>`;
+    const seatsEl = document.getElementById('seats');
+    const names = ['Host BR','Seat 2','Seat 3','Seat 4','Seat 5','Seat 6','Seat 7','Seat 8'];
+    names.forEach((n,i)=>{
+      const d=document.createElement('div');
+      d.className='seat'+(i===0?' live':'');
+      d.innerHTML=`<div class="av">${n[0]}</div><div>${n}</div><div style="color:#a79ec7;font-size:10px">${i===0?'Speaking':'Empty'}</div>`;
+      seatsEl.appendChild(d);
     });
-
-    function onCountryChange() {
-      const d = COUNTRIES[cSel.value];
-      lSel.innerHTML = d.langs.map(l => `<option>${l}</option>`).join("");
-      renderRoomMeta();
+    let stream, micOn=false, camOn=false;
+    const status=document.getElementById('status'), cam=document.getElementById('cam'), chat=document.getElementById('chat');
+    const addMsg=(u,t)=>{const m=document.createElement('div');m.className='msg';m.innerHTML=`<b>${u}:</b> ${t}`;chat.appendChild(m);chat.scrollTop=chat.scrollHeight;};
+    async function ensureStream(){
+      if(!stream) stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
+      stream.getAudioTracks().forEach(t=>t.enabled=micOn);
+      stream.getVideoTracks().forEach(t=>t.enabled=camOn);
+      cam.srcObject=camOn?stream:null;
+      status.textContent=(micOn||camOn)?'Live Preview':'Ready';
     }
-
-    function renderRoomMeta() {
-      const k = cSel.value, d = COUNTRIES[k];
-      document.getElementById("roomScopeText").textContent =
-        k === "ALL" ? "ALL Countries (Combined Feed)" : `${d.flag} ${d.name} (Separate Feed)`;
-      document.getElementById("roomCodeBadge").textContent = d.code;
-      document.getElementById("langChips").innerHTML =
-        d.langs.slice(0, 8).map(l => `<span class="chip">${l}</span>`).join("");
-      document.getElementById("momentsMeta").textContent =
-        `Showing moments for ${d.flag} ${d.name} • Language: ${lSel.value}`;
-    }
-
-    const seatGrid = document.getElementById("seatGrid");
-    for (let i = 1; i <= 15; i++) {
-      const occupied = i === 1;
-      seatGrid.innerHTML += `
-        <div class="seat ${occupied ? "occupied" : ""}" onclick="toggleSeat(this, ${i})">
-          <div class="sofa">🛋️</div>
-          <div class="seat-num">Seat ${i}</div>
-          <div class="seat-user">${occupied ? "BRGS Host" : "Empty"}</div>
-        </div>`;
-    }
-    function toggleSeat(el, num) {
-      const user = el.querySelector(".seat-user");
-      const isOcc = el.classList.toggle("occupied");
-      user.textContent = isOcc ? currentRole.label : "Empty";
-      if (isOcc) triggerEntry(`Seat ${num} • ${currentRole.label}`);
-    }
-
-    function sendGift(amt) {
-      targetCoins += amt;
-      if (targetCoins >= 1000) {
-        targetCoins -= 1000;
-        rocketLv = rocketLv >= 5 ? 1 : rocketLv + 1;
-        const ico = document.getElementById("rocketIco");
-        ico.classList.add("launch");
-        setTimeout(() => ico.classList.remove("launch"), 700);
-        document.getElementById("roomLog").textContent = `🚀 Rocket Level ${rocketLv} launched!`;
-      }
-      document.getElementById("rocketBar").style.width = (targetCoins / 10) + "%";
-      document.getElementById("rocketLevelTxt").textContent = `Room Rocket Lv.${rocketLv}`;
-      document.getElementById("rocketCoinsTxt").textContent = `${targetCoins} / 1000`;
-    }
-
-    function sendRoomChat() {
-      const inp = document.getElementById("chatInput");
-      if (!inp.value.trim()) return;
-      document.getElementById("roomLog").textContent = `${currentRole.label}: ${inp.value.trim()}`;
-      inp.value = "";
-    }
-    function toggleMic(btn) {
-      btn.textContent = btn.textContent === "🎙️" ? "🔇" : "🎙️";
-    }
-
-    function renderMessages(list) {
-      document.getElementById("msgList").innerHTML = list.map(m => `
-        <div class="msg-row">
-          <div style="display:flex;gap:10px;align-items:center;">
-            <div class="avatar-ring">${m.name[0]}</div>
-            <div><b>${m.name}</b><div style="font-size:11px;color:var(--muted);">${m.text}</div></div>
-          </div>
-          <span class="pill">${m.tag}</span>
-        </div>`).join("");
-    }
-    function filterMsg(mode, btn) {
-      document.querySelectorAll("#msgFilters .pill").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      if (mode === "All") return renderMessages(MESSAGES);
-      if (mode === "Unread") return renderMessages(MESSAGES.filter(m => m.unread));
-      if (mode === "Most Chatted") return renderMessages(MESSAGES.filter(m => m.chatted));
-      renderMessages(MESSAGES.filter(m => m.tag === mode));
-    }
-
-    const vipGrid = document.getElementById("vipGrid");
-    for (let l = 1; l <= 25; l++) {
-      const b = document.createElement("button");
-      b.className = `vip-btn ${l >= 16 ? "svip-class" : ""} ${l === currentVip ? "active" : ""}`;
-      b.textContent = l;
-      b.onclick = () => selectVip(l, b);
-      vipGrid.appendChild(b);
-    }
-    function selectVip(lvl, btn) {
-      currentVip = lvl;
-      document.querySelectorAll(".vip-btn").forEach(x => x.classList.remove("active"));
-      btn.classList.add("active");
-      const svipClass = lvl >= 16;
-      document.getElementById("vipSummary").textContent = svipClass
-        ? `VIP ${lvl} (SVIP-Class Active): 3D Aura, Entrance Banner, Stealth Mode & Custom Nameplate.`
-        : `VIP ${lvl} (Normal VIP): Progressive 3D frame, badge & seat perks.`;
-      updateHeaderTag();
-    }
-
-    const rolesGrid = document.getElementById("rolesGrid");
-    ROLES.forEach((r, idx) => {
-      const card = document.createElement("div");
-      card.className = `role-card ${idx === 0 ? "active" : ""}`;
-      card.innerHTML = `<div class="role-badge">OFFICIAL BADGE</div><div class="role-title">${r.label}</div><div class="role-sub">${r.frame}</div>`;
-      card.onclick = () => {
-        currentRole = r;
-        document.querySelectorAll(".role-card").forEach(c => c.classList.remove("active"));
-        card.classList.add("active");
-        updateHeaderTag();
-      };
-      rolesGrid.appendChild(card);
-    });
-
-    function updateHeaderTag() {
-      const mode = currentVip >= 16 ? "SVIP-Class" : "Normal";
-      document.getElementById("activeRoleTag").textContent = `${currentRole.label} • VIP ${currentVip} (${mode})`;
-    }
-    function triggerEntry(customTitle) {
-      document.getElementById("entryTitle").textContent = customTitle || `${currentRole.label} • VIP ${currentVip}`;
-      document.getElementById("entrySub").textContent = `Frame: ${currentRole.frame} • Entry: ${currentRole.entry}`;
-      document.getElementById("entryOverlay").classList.add("show");
-    }
-    function applyMerchant() {
-      const name = document.getElementById("mName").value.trim() || "BRGS Coins";
-      const role = document.getElementById("mRole").value;
-      document.getElementById("mStatus").textContent = `${role} (${name}) — Active`;
-      document.getElementById("mLog").textContent = `Activated ${role} for ${name}`;
-    }
-    function transferCoins() {
-      const uid = document.getElementById("targetUid").value.trim() || "ID:74824605";
-      const amt = Math.max(1, Number(document.getElementById("transferAmt").value || 0));
-      if (amt > sellerPool) return alert("Insufficient Coin Seller pool");
-      sellerPool -= amt;
-      document.getElementById("sellerPool").textContent = sellerPool.toLocaleString();
-      document.getElementById("mLog").textContent = `Transferred ${amt.toLocaleString()} coins to ${uid}`;
-    }
-    function openTab(id, btn) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      document.querySelectorAll("nav .nav-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    }
-
-    onCountryChange();
-    renderMessages(MESSAGES);
-    selectVip(16, vipGrid.children[15]);
+    document.getElementById('micBtn').onclick=async()=>{try{micOn=!micOn;await ensureStream();micBtn.textContent='Mic: '+(micOn?'On':'Off');}catch(e){addMsg('Error','Permission allow karein');}};
+    document.getElementById('camBtn').onclick=async()=>{try{camOn=!camOn;await ensureStream();camBtn.textContent='Cam: '+(camOn?'On':'Off');}catch(e){addMsg('Error','Camera permission allow karein');}};
+    document.getElementById('giftBtn').onclick=()=>addMsg('Gift','ॐBR BHANU ne Rose bheja');
+    document.getElementById('sendBtn').onclick=()=>{const v=inp.value.trim();if(!v)return;addMsg('You',v);inp.value='';};
   </script>
 </body>
 </html>
