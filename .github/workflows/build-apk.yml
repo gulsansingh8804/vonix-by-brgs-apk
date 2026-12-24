@@ -1,32 +1,247 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VONIX BY BRGS — Live Party Room</title>
+  <style>
+    :root{
+      --bg:#0b0716;--card:#17102c;--card2:#21163f;--acc:#8b5cf6;--acc2:#ec4899;
+      --gold:#f59e0b;--txt:#f8f7ff;--mut:#a79ec7;--ok:#22c55e;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{
+      margin:0;min-height:100vh;padding:14px;color:var(--txt);
+      background:radial-gradient(circle at 20% 0%,#351b68 0%,var(--bg) 58%);
+    }
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+    .brand-wrap{display:flex;align-items:center;gap:10px}
+    .app-logo{
+      width:44px;height:44px;border-radius:12px;object-fit:cover;
+      border:1.5px solid rgba(245,158,11,.65);box-shadow:0 4px 16px rgba(139,92,246,.35);
+    }
+    .brand b{font-size:16px;letter-spacing:.3px}
+    .brand small{display:block;color:var(--mut);font-size:11px}
+    .pill{
+      padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;
+      background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);white-space:nowrap;
+    }
+    .pill.live{background:rgba(34,197,94,.18);border-color:var(--ok);color:#86efac}
 
-name: Build VONIX BY BRGS APK & AAB
+    .stage{
+      position:relative;overflow:hidden;border-radius:20px;padding:12px;
+      background:linear-gradient(180deg,rgba(139,92,246,.22),rgba(23,16,44,.96));
+      border:1px solid rgba(255,255,255,.12);margin-bottom:12px;
+    }
+    .video-wrap{
+      position:relative;height:210px;border-radius:14px;overflow:hidden;
+      background:linear-gradient(135deg,#1b1035,#0e091d);
+      display:flex;align-items:center;justify-content:center;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    video{width:100%;height:100%;object-fit:cover;display:none}
+    video.active{display:block}
+    .placeholder{text-align:center;padding:14px}
+    .stage-logo{
+      width:84px;height:84px;border-radius:20px;object-fit:cover;margin:0 auto 10px;
+      display:block;border:2px solid rgba(236,72,153,.7);
+      box-shadow:0 0 24px rgba(139,92,246,.45);
+    }
+    .banner{
+      position:absolute;left:10px;right:10px;top:10px;padding:8px 12px;
+      border-radius:12px;font-size:12px;font-weight:700;display:none;
+      background:linear-gradient(90deg,rgba(236,72,153,.92),rgba(139,92,246,.92));
+      box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:2;
+    }
+    .banner.show{display:block}
 
-on:
-  workflow_dispatch:
-  push:
-    branches: [ "main" ]
+    .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+    .seat{
+      background:var(--card);border:1px solid rgba(255,255,255,.09);
+      border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;
+      transition:.15s transform,.15s border-color;
+    }
+    .seat.active{border-color:var(--gold);background:var(--card2);transform:translateY(-1px)}
+    .av{
+      width:40px;height:40px;border-radius:50%;margin:0 auto 6px;
+      display:grid;place-items:center;font-weight:800;font-size:14px;
+      background:linear-gradient(135deg,#3b286b,#1e1438);
+      border:2px solid rgba(255,255,255,.15);
+    }
+    .seat.active .av{
+      background:linear-gradient(135deg,var(--acc),var(--acc2));
+      border-color:#fde68a;
+    }
+    .seat .name{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .seat .sub{font-size:10px;color:var(--mut);margin-top:2px}
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-      - name: Copy Web App into Android Assets
-        run: |
-          mkdir -p android/app/src/main/assets/www
-          cp -r www/* android/app/src/main/assets/www/
-      - name: Build Debug APK
-        run: |
-          cd android
-          gradle wrapper --gradle-version 8.5 --distribution-type bin
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
-      - name: Upload Debug APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: vonix-by-brgs-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+    .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+    button{
+      border:0;border-radius:13px;padding:12px 8px;font-weight:700;font-size:13px;
+      color:#fff;background:var(--acc);cursor:pointer;
+    }
+    button.off{background:#281d49;color:#ddd6fe}
+    button.gift{background:linear-gradient(90deg,var(--acc2),var(--gold))}
+
+    .chat{
+      background:var(--card);border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;padding:10px;height:150px;overflow:auto;font-size:13px;
+    }
+    .msg{margin:5px 0;line-height:1.35;color:var(--mut)}
+    .msg b{color:var(--txt)}
+    .row{display:flex;gap:8px;margin-top:8px}
+    input{
+      flex:1;border-radius:13px;border:1px solid rgba(255,255,255,.14);
+      background:#120b24;color:#fff;padding:11px 12px;outline:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand-wrap">
+      <img src="./logo.jpg" alt="VONIX Logo" class="app-logo" onerror="this.style.display='none'" />
+      <div class="brand">
+        <b>VONIX BY BRGS</b>
+        <small id="roomSub">Room #108 • Host BR Stage</small>
+      </div>
+    </div>
+    <span class="pill" id="status">Offline</span>
+  </div>
+
+  <div class="stage">
+    <div class="video-wrap">
+      <div class="banner" id="banner"></div>
+      <video id="cam" autoplay playsinline muted></video>
+      <div class="placeholder" id="placeholder">
+        <img src="./logo.jpg" alt="VONIX" class="stage-logo" onerror="this.style.display='none'" />
+        <div style="font-weight:700;font-size:14px" id="stageTitle">Camera Off • Audio Stage Ready</div>
+        <div style="font-size:12px;color:var(--mut);margin-top:4px">Mic/Cam on karein ya kisi seat par tap karein</div>
+      </div>
+    </div>
+    <div class="seats" id="seats"></div>
+  </div>
+
+  <div class="controls">
+    <button class="off" id="micBtn">Mic: Off</button>
+    <button class="off" id="camBtn">Cam: Off</button>
+    <button class="gift" id="giftBtn">Send Rose</button>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="msg"><b>System:</b> Room ready. Real multi-user call ke liye Agora/WebRTC SDK jorna hoga.</div>
+  </div>
+
+  <div class="row">
+    <input id="inp" placeholder="Message likho..." />
+    <button id="sendBtn">Send</button>
+  </div>
+
+  <script>
+    const seatData = [
+      {name:'Host BR', tag:'Host'},
+      {name:'Seat 2', tag:'Open'},
+      {name:'Seat 3', tag:'Open'},
+      {name:'Seat 4', tag:'Open'},
+      {name:'Seat 5', tag:'Open'},
+      {name:'Seat 6', tag:'Open'},
+      {name:'Seat 7', tag:'Open'},
+      {name:'Seat 8', tag:'Open'}
+    ];
+    let activeSeat = 0, stream = null, micOn = false, camOn = false, bannerTimer = null;
+
+    const seatsEl = document.getElementById('seats');
+    const camEl = document.getElementById('cam');
+    const phEl = document.getElementById('placeholder');
+    const statusEl = document.getElementById('status');
+    const chatEl = document.getElementById('chat');
+    const bannerEl = document.getElementById('banner');
+    const micBtn = document.getElementById('micBtn');
+    const camBtn = document.getElementById('camBtn');
+
+    function addMsg(u, t){
+      const d = document.createElement('div');
+      d.className = 'msg';
+      d.innerHTML = `<b>${u}:</b> ${t}`;
+      chatEl.appendChild(d);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function showBanner(text){
+      bannerEl.textContent = text;
+      bannerEl.classList.add('show');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => bannerEl.classList.remove('show'), 2600);
+    }
+
+    function renderSeats(){
+      seatsEl.innerHTML = '';
+      seatData.forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = 'seat' + (i === activeSeat ? ' active' : '');
+        const label = i === activeSeat ? (micOn ? 'Speaking' : 'On Seat') : s.tag;
+        div.innerHTML = `<div class="av">${s.name[0]}</div><div class="name">${s.name}</div><div class="sub">${label}</div>`;
+        div.onclick = () => {
+          activeSeat = i;
+          document.getElementById('roomSub').textContent = `Room #108 • ${s.name} Stage`;
+          if (!camOn) document.getElementById('stageTitle').textContent = `${s.name} selected • Audio Stage Ready`;
+          renderSeats();
+        };
+        seatsEl.appendChild(div);
+      });
+    }
+
+    async function toggleMedia(kind){
+      const wantAudio = kind === 'mic' ? !micOn : micOn;
+      const wantVideo = kind === 'cam' ? !camOn : camOn;
+      try {
+        if ((wantAudio || wantVideo) && !stream) {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true },
+            video: { facingMode: 'user' }
+          });
+        }
+        micOn = wantAudio;
+        camOn = wantVideo;
+        if (stream) {
+          stream.getAudioTracks().forEach(t => t.enabled = micOn);
+          stream.getVideoTracks().forEach(t => t.enabled = camOn);
+        }
+        if (camOn && stream) {
+          camEl.srcObject = stream;
+          camEl.classList.add('active');
+          phEl.style.display = 'none';
+        } else {
+          camEl.classList.remove('active');
+          phEl.style.display = 'block';
+        }
+        micBtn.textContent = 'Mic: ' + (micOn ? 'On' : 'Off');
+        camBtn.textContent = 'Cam: ' + (camOn ? 'On' : 'Off');
+        micBtn.classList.toggle('off', !micOn);
+        camBtn.classList.toggle('off', !camOn);
+        const live = micOn || camOn;
+        statusEl.textContent = live ? 'Live' : 'Offline';
+        statusEl.classList.toggle('live', live);
+        renderSeats();
+      } catch (err) {
+        addMsg('Error', `${err.name || 'MediaError'}: ${err.message || 'Permission block hai'}`);
+      }
+    }
+
+    micBtn.onclick = () => toggleMedia('mic');
+    camBtn.onclick = () => toggleMedia('cam');
+    document.getElementById('giftBtn').onclick = () => {
+      const txt = `Rose gift sent on ${seatData[activeSeat].name}`;
+      showBanner('🌹 ' + txt);
+      addMsg('Gift', txt);
+    };
+    document.getElementById('sendBtn').onclick = () => {
+      const inp = document.getElementById('inp');
+      const v = inp.value.trim();
+      if (!v) return;
+      addMsg(seatData[activeSeat].name, v);
+      inp.value = '';
+    };
+    renderSeats();
+  </script>
+</body>
+</html>
