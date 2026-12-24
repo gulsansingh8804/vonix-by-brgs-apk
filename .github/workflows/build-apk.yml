@@ -1,3 +1,4 @@
+
 name: Build VONIX BY BRGS APK & AAB
 
 on:
@@ -10,16 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
       - name: Copy Web App into Android Assets
         run: |
           mkdir -p android/app/src/main/assets/www
           cp -r www/* android/app/src/main/assets/www/
-      - name: Setup Gradle Wrapper & Build Debug APK
+      - name: Build Debug APK
         run: |
           cd android
           gradle wrapper --gradle-version 8.5 --distribution-type bin
