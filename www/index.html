@@ -2,240 +2,437 @@
 <html lang="hi">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>VONIX BY BRGS — Live Party Room</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>VONIX BY BRGS — Live Voice & Party</title>
   <style>
     :root{
-      --bg:#0b0716;--card:#17102c;--card2:#21163f;--acc:#8b5cf6;--acc2:#ec4899;
-      --gold:#f59e0b;--txt:#f8f7ff;--mut:#a79ec7;--ok:#22c55e;
+      --bg:#0b0616;--bg2:#150c2b;--card:#1b1134;--card2:#261848;
+      --acc:#8b5cf6;--acc2:#ec4899;--gold:#f59e0b;--ok:#22c55e;
+      --txt:#f8f7ff;--mut:#a99fc9;--line:rgba(255,255,255,.11);
     }
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
     body{
-      margin:0;min-height:100vh;padding:14px;color:var(--txt);
-      background:radial-gradient(circle at 20% 0%,#351b68 0%,var(--bg) 58%);
+      margin:0;color:var(--txt);min-height:100vh;padding-bottom:78px;
+      background:radial-gradient(circle at 20% 0%,#3a1b72 0%,var(--bg) 52%);
     }
-    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-    .brand b{font-size:17px;letter-spacing:.3px}
-    .brand small{display:block;color:var(--mut);font-size:12px}
+    .topbar{
+      position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+      padding:10px 12px;background:rgba(11,6,22,.88);backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .brand{display:flex;align-items:center;gap:9px}
+    .logo-svg{
+      width:42px;height:42px;border-radius:12px;flex-shrink:0;
+      border:1.5px solid rgba(245,158,11,.75);box-shadow:0 4px 16px rgba(139,92,246,.4);
+    }
+    .brand b{display:block;font-size:14px;letter-spacing:.3px}
+    .brand small{display:block;font-size:10px;color:var(--mut)}
     .pill{
-      padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;
-      background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+      font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;
+      background:rgba(255,255,255,.08);border:1px solid var(--line);
     }
     .pill.live{background:rgba(34,197,94,.18);border-color:var(--ok);color:#86efac}
 
-    .stage{
-      position:relative;overflow:hidden;border-radius:20px;padding:12px;
-      background:linear-gradient(180deg,rgba(139,92,246,.22),rgba(23,16,44,.96));
-      border:1px solid rgba(255,255,255,.12);margin-bottom:12px;
+    .page{display:none;padding:12px}
+    .page.active{display:block}
+    .card{
+      background:linear-gradient(180deg,rgba(38,24,72,.82),rgba(23,14,44,.95));
+      border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;
+      box-shadow:0 8px 24px rgba(0,0,0,.28);
     }
-    .video-wrap{
-      position:relative;height:205px;border-radius:14px;overflow:hidden;
-      background:linear-gradient(135deg,#1b1035,#0e091d);
+    .row{display:flex;gap:8px;align-items:center}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+    .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+    .grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+
+    select,input,button{
+      font:inherit;border-radius:12px;border:1px solid var(--line);
+      background:#120a25;color:var(--txt);padding:9px 10px;outline:none;
+    }
+    select,input{width:100%}
+    button{
+      border:0;font-weight:700;font-size:12px;cursor:pointer;
+      background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;
+    }
+    button.sec{background:#291c4d;color:#e9d5ff}
+    button.gold{background:linear-gradient(90deg,#f59e0b,#ec4899)}
+
+    .room-card{
+      background:#170f2e;border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;
+    }
+    .room-card b{font-size:13px;display:block}
+    .room-card small{font-size:11px;color:var(--mut)}
+    .tag{
+      display:inline-block;margin-top:6px;padding:3px 7px;border-radius:999px;font-size:10px;
+      background:rgba(139,92,246,.22);border:1px solid rgba(139,92,246,.5);
+    }
+
+    /* Live Room Stage */
+    .stage-box{
+      position:relative;height:180px;border-radius:14px;overflow:hidden;
+      background:linear-gradient(135deg,#1f1240,#0d081c);border:1px solid var(--line);
       display:flex;align-items:center;justify-content:center;
-      border:1px solid rgba(255,255,255,.08);
     }
     video{width:100%;height:100%;object-fit:cover;display:none}
-    video.active{display:block}
-    .placeholder{text-align:center;padding:16px}
-    .ring{
-      width:74px;height:74px;border-radius:50%;margin:0 auto 10px;
-      display:grid;place-items:center;font-size:26px;font-weight:800;
-      background:linear-gradient(135deg,var(--acc),var(--acc2));
-      box-shadow:0 0 0 6px rgba(139,92,246,.22);
+    video.show{display:block}
+    .stage-ph{text-align:center;padding:12px}
+    .stage-logo{
+      width:78px;height:78px;border-radius:20px;margin:0 auto;display:block;
+      border:2px solid rgba(245,158,11,.8);box-shadow:0 0 24px rgba(139,92,246,.55);
     }
     .banner{
-      position:absolute;left:10px;right:10px;top:10px;padding:8px 12px;
-      border-radius:12px;font-size:12px;font-weight:700;display:none;
-      background:linear-gradient(90deg,rgba(236,72,153,.92),rgba(139,92,246,.92));
-      box-shadow:0 8px 24px rgba(0,0,0,.35);
+      position:absolute;left:8px;right:8px;top:8px;z-index:5;display:none;
+      padding:7px 10px;border-radius:10px;font-size:11px;font-weight:800;
+      background:linear-gradient(90deg,rgba(236,72,153,.95),rgba(139,92,246,.95));
     }
     .banner.show{display:block}
 
-    .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+    /* Rocket Target Bar */
+    .rocket-wrap{margin-top:10px;background:#120a24;border:1px solid var(--line);border-radius:12px;padding:8px}
+    .bar{height:8px;background:#261a44;border-radius:999px;overflow:hidden;margin-top:5px}
+    .bar > div{height:100%;width:15%;background:linear-gradient(90deg,var(--gold),var(--acc2));transition:.3s width}
+
+    /* 3D Seats */
     .seat{
-      background:var(--card);border:1px solid rgba(255,255,255,.09);
-      border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;
-      transition:.15s transform,.15s border-color;
+      background:linear-gradient(180deg,#281a4b,#140c29);
+      border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 4px;text-align:center;
+      box-shadow:0 5px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15);cursor:pointer;
     }
-    .seat.active{border-color:var(--gold);background:var(--card2);transform:translateY(-1px)}
+    .seat.active{border-color:var(--gold);box-shadow:0 0 14px rgba(245,158,11,.35),0 5px 0 rgba(0,0,0,.35)}
     .av{
-      width:40px;height:40px;border-radius:50%;margin:0 auto 6px;
-      display:grid;place-items:center;font-weight:800;font-size:14px;
-      background:linear-gradient(135deg,#3b286b,#1e1438);
-      border:2px solid rgba(255,255,255,.15);
+      width:36px;height:36px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;
+      font-weight:800;font-size:13px;background:linear-gradient(135deg,#432c7e,#1c1236);
+      border:2px solid rgba(255,255,255,.2);
     }
-    .seat.active .av{
-      background:linear-gradient(135deg,var(--acc),var(--acc2));
-      border-color:#fde68a;
-    }
-    .seat .name{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .seat .sub{font-size:10px;color:var(--mut);margin-top:2px}
+    .seat.active .av{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:#fde68a}
+    .seat b{font-size:10px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .seat small{font-size:9px;color:var(--mut)}
 
-    .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-    button{
-      border:0;border-radius:13px;padding:12px 8px;font-weight:700;font-size:13px;
-      color:#fff;background:var(--acc);cursor:pointer;
-    }
-    button.off{background:#281d49;color:#ddd6fe}
-    button.gift{background:linear-gradient(90deg,var(--acc2),var(--gold))}
+    /* 36-Seat Compact Styling */
+    .grid6 .seat{padding:6px 2px;border-radius:10px}
+    .grid6 .av{width:28px;height:28px;font-size:11px;margin-bottom:2px}
+    .grid6 .seat b{font-size:8px}
+    .grid6 .seat small{font-size:7px}
 
-    .chat{
-      background:var(--card);border:1px solid rgba(255,255,255,.08);
-      border-radius:16px;padding:10px;height:150px;overflow:auto;font-size:13px;
+    .chat{height:125px;overflow:auto;background:#120a24;border:1px solid var(--line);border-radius:12px;padding:8px;font-size:12px}
+    .msg{margin:4px 0;color:var(--mut)}.msg b{color:var(--txt)}
+
+    /* VIP Grid */
+    .vip{
+      text-align:center;padding:8px 0;border-radius:10px;font-size:12px;font-weight:700;
+      background:#140c2a;border:1px solid var(--line);cursor:pointer;
     }
-    .msg{margin:5px 0;line-height:1.35;color:var(--mut)}
-    .msg b{color:var(--txt)}
-    .row{display:flex;gap:8px;margin-top:8px}
-    input{
-      flex:1;border-radius:13px;border:1px solid rgba(255,255,255,.14);
-      background:#120b24;color:#fff;padding:11px 12px;outline:none;
+    .vip.svip{border-color:rgba(236,72,153,.5)}
+    .vip.active{background:linear-gradient(135deg,var(--gold),var(--acc2));color:#16091e;border-color:#fde68a}
+
+    .badge-item{
+      background:#140c2a;border:1px solid var(--line);border-radius:12px;padding:9px;
     }
+    .badge-item b{font-size:12px;display:block}
+    .badge-item small{font-size:10px;color:var(--mut)}
+    .badge-item.active{border-color:var(--gold);background:#251646}
+
+    /* Bottom Nav */
+    .nav{
+      position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);
+      background:rgba(14,8,28,.96);border-top:1px solid var(--line);padding:6px 4px 8px;
+    }
+    .nav button{
+      background:none;color:var(--mut);padding:5px 2px;font-size:10px;border-radius:10px;
+    }
+    .nav button.active{color:#fff;background:linear-gradient(180deg,rgba(139,92,246,.35),rgba(236,72,153,.22))}
+    .nav .ic{display:block;font-size:17px;margin-bottom:2px}
+    .hidden{display:none!important}
   </style>
 </head>
 <body>
-  <div class="top">
-    <div class="brand">
-      <b>VONIX BY BRGS</b>
-      <small id="roomSub">Room #108 • Host BR Stage</small>
-    </div>
-    <span class="pill" id="status">Offline</span>
-  </div>
 
-  <div class="stage">
-    <div class="video-wrap">
-      <div class="banner" id="banner"></div>
-      <video id="cam" autoplay playsinline muted></video>
-      <div class="placeholder" id="placeholder">
-        <div class="ring" id="stageAv">BR</div>
-        <div style="font-weight:700;font-size:14px" id="stageTitle">Camera Off • Audio Stage Ready</div>
-        <div style="font-size:12px;color:var(--mut);margin-top:4px">Mic/Cam on karein ya kisi seat par tap karein</div>
+  <div class="topbar">
+    <div class="brand">
+      <svg class="logo-svg" viewBox="0 0 100 100" aria-label="VONIX Logo">
+        <defs>
+          <linearGradient id="vxGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8b5cf6"/>
+            <stop offset="55%" stop-color="#ec4899"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="22" fill="#140b29"/>
+        <circle cx="50" cy="50" r="36" fill="none" stroke="url(#vxGrad)" stroke-width="5"/>
+        <path d="M26 32 L50 74 L74 32 L62 32 L50 55 L38 32 Z" fill="url(#vxGrad)"/>
+        <circle cx="50" cy="22" r="5" fill="#fde68a"/>
+      </svg>
+      <div>
+        <b>VONIX BY BRGS</b>
+        <small id="subRole">Global Manager • VIP 25 (SVIP-Class)</small>
       </div>
     </div>
-    <div class="seats" id="seats"></div>
+    <span class="pill" id="liveStatus">Offline</span>
   </div>
 
-  <div class="controls">
-    <button class="off" id="micBtn">Mic: Off</button>
-    <button class="off" id="camBtn">Cam: Off</button>
-    <button class="gift" id="giftBtn">Send Rose</button>
-  </div>
+  <!-- HOME -->
+  <section class="page active" id="p-home">
+    <div class="card">
+      <div class="grid2">
+        <select id="countrySel"></select>
+        <select id="langSel"></select>
+      </div>
+    </div>
 
-  <div class="chat" id="chat">
-    <div class="msg"><b>System:</b> Room ready. Real multi-user call ke liye Agora/WebRTC SDK jorna hoga.</div>
-  </div>
+    <div class="card" id="roomListCard">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>Live Party Rooms</b>
+        <small style="color:var(--mut)" id="roomCount">ALL Countries</small>
+      </div>
+      <div class="grid2" id="roomGrid"></div>
+    </div>
 
-  <div class="row">
-    <input id="inp" placeholder="Message likho..." />
-    <button id="sendBtn">Send</button>
-  </div>
+    <!-- INSIDE ROOM -->
+    <div class="card hidden" id="roomView">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <div>
+          <b id="rvTitle">Room #108</b>
+          <small style="display:block;color:var(--mut)" id="rvSub">Host BR • India</small>
+        </div>
+        <button class="sec" id="backRooms">Back</button>
+      </div>
+
+      <div class="stage-box">
+        <div class="banner" id="banner"></div>
+        <video id="cam" autoplay playsinline muted></video>
+        <div class="stage-ph" id="ph">
+          <svg class="stage-logo" viewBox="0 0 100 100" aria-label="VONIX Stage">
+            <rect width="100" height="100" rx="22" fill="#170d30"/>
+            <circle cx="50" cy="50" r="35" fill="none" stroke="url(#vxGrad)" stroke-width="5"/>
+            <path d="M26 32 L50 74 L74 32 L62 32 L50 55 L38 32 Z" fill="url(#vxGrad)"/>
+            <text x="50" y="90" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">BRGS</text>
+          </svg>
+          <div style="font-size:12px;font-weight:700;margin-top:6px">3D Party Stage Ready (36 Seats)</div>
+          <small style="color:var(--mut)">Mic/Cam on karein ya gift bhejkar rocket udaayein</small>
+        </div>
+      </div>
+
+      <div class="rocket-wrap">
+        <div class="row" style="justify-content:space-between;font-size:11px">
+          <b>🚀 Rocket Target: <span id="rkLvl">Level 1 / 5</span></b>
+          <span id="rkCoins">150 / 1000</span>
+        </div>
+        <div class="bar"><div id="rkBar"></div></div>
+      </div>
+
+      <div class="grid6" id="seats" style="margin-top:10px"></div>
+
+      <div class="grid3" style="margin:10px 0">
+        <button class="sec" id="micBtn">Mic: Off</button>
+        <button class="sec" id="camBtn">Cam: Off</button>
+        <button class="gold" id="giftBtn">Send Rocket (+250)</button>
+      </div>
+
+      <div class="chat" id="chat">
+        <div class="msg"><b>System:</b> 36-seat party room ready. Real multi-user call ke liye Agora/WebRTC connect hoga.</div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="chatInp" placeholder="Message likho..." />
+        <button id="sendBtn">Send</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMES -->
+  <section class="page" id="p-games">
+    <div class="card">
+      <b>Party Games</b>
+      <div class="grid2" style="margin-top:10px">
+        <div class="room-card"><b>Ludo Live</b><small>4 Players Voice Room</small><span class="tag">Play</span></div>
+        <div class="room-card"><b>Lucky Spin</b><small>Win Coins & Frames</small><span class="tag">Spin</span></div>
+        <div class="room-card"><b>Carrom Arena</b><small>1v1 Audio Match</small><span class="tag">Open</span></div>
+        <div class="room-card"><b>Rocket Race</b><small>Room Target Event</small><span class="tag">Lv 1-5</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOMENTS -->
+  <section class="page" id="p-moments">
+    <div class="card">
+      <b>Moments Feed</b>
+      <p style="font-size:12px;color:var(--mut);margin:8px 0 0">Apne party rooms ke moments, highlights aur rocket launches yahan share karein.</p>
+    </div>
+  </section>
+
+  <!-- MESSAGES -->
+  <section class="page" id="p-messages">
+    <div class="card">
+      <b>Messages & Notifications</b>
+      <div class="room-card" style="margin-top:8px"><b>Online Friends (12)</b><small>Host BR, Agency Leader, CS Team...</small></div>
+      <div class="room-card" style="margin-top:8px"><b>System Notification</b><small>VIP 25 (SVIP-Class) active hai.</small></div>
+    </div>
+  </section>
+
+  <!-- ME -->
+  <section class="page" id="p-me">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <b>Earning & Agency Wallet</b>
+        <span class="tag">Live Demo</span>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="room-card"><b style="font-size:16px">₹12,450</b><small>Host / Agency Earning</small></div>
+        <div class="room-card"><b style="font-size:16px;color:var(--gold)" id="coinPool">50,000</b><small>Coin Seller Pool</small></div>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <button class="sec" onclick="applyRole('Merchant')">Apply Merchant</button>
+        <button class="gold" onclick="applyRole('Coin Seller')">Apply Coin Seller</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>VIP 1–25 (No Separate SVIP Tab)</b>
+        <span class="tag">16–25 SVIP-Class</span>
+      </div>
+      <div class="grid5" id="vipGrid"></div>
+      <p style="font-size:11px;color:var(--mut);margin:8px 0 0" id="vipDesc"></p>
+    </div>
+
+    <div class="card">
+      <b>Official Roles, Frames & Badges</b>
+      <div class="grid2" id="badgeGrid" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <nav class="nav">
+    <button class="active" data-p="p-home"><span class="ic">🏠</span>Home</button>
+    <button data-p="p-games"><span class="ic">🎮</span>Games</button>
+    <button data-p="p-moments"><span class="ic">🪐</span>Moments</button>
+    <button data-p="p-messages"><span class="ic">💬</span>Messages</button>
+    <button data-p="p-me"><span class="ic">👑</span>Me</button>
+  </nav>
 
   <script>
-    const seatData = [
-      {name:'Host BR', tag:'Host'},
-      {name:'Seat 2', tag:'Open'},
-      {name:'Seat 3', tag:'Open'},
-      {name:'Seat 4', tag:'Open'},
-      {name:'Seat 5', tag:'Open'},
-      {name:'Seat 6', tag:'Open'},
-      {name:'Seat 7', tag:'Open'},
-      {name:'Seat 8', tag:'Open'}
+    const countries = {
+      ALL:['All Languages'],
+      India:['Hindi','English','Marathi','Gujarati','Bengali','Tamil','Telugu','Bhojpuri','Punjabi'],
+      Pakistan:['Urdu','Punjabi','Sindhi','Pashto','English'],
+      Bangladesh:['Bengali','English'],
+      China:['Mandarin','Cantonese','English'],
+      Japan:['Japanese','English'],
+      USA:['English','Spanish']
+    };
+    const rooms = [
+      {id:108,title:'Host BR Party',country:'India',lang:'Hindi',users:18},
+      {id:204,title:'Mumbai Vibes',country:'India',lang:'Marathi',users:9},
+      {id:311,title:'Lahore Music',country:'Pakistan',lang:'Urdu',users:12},
+      {id:405,title:'Dhaka Adda',country:'Bangladesh',lang:'Bengali',users:7},
+      {id:512,title:'Tokyo Night',country:'Japan',lang:'Japanese',users:14},
+      {id:609,title:'NY Voice Chill',country:'USA',lang:'English',users:11}
     ];
-    let activeSeat = 0, stream = null, micOn = false, camOn = false, bannerTimer = null;
+    const badges = [
+      ['CS टीम','Wing Crown DP'],['एजेंसी लीडर','3D Leader Crest'],
+      ['एजेंसी','Agency Emblem'],['मैनेजर','Manager Gold'],
+      ['ग्लोबल मैनेजर','Global Orbit'],['कॉइन सेलर','Vault Rim'],
+      ['सुपर एडमिन','Imperial Shield'],['एडमिन','Royal Crest'],
+      ['BD','Growth Star']
+    ];
 
-    const seatsEl = document.getElementById('seats');
-    const camEl = document.getElementById('cam');
-    const phEl = document.getElementById('placeholder');
-    const statusEl = document.getElementById('status');
-    const chatEl = document.getElementById('chat');
-    const bannerEl = document.getElementById('banner');
-    const micBtn = document.getElementById('micBtn');
-    const camBtn = document.getElementById('camBtn');
+    // Nav
+    document.querySelectorAll('.nav button').forEach(btn=>{
+      btn.onclick=()=>{
+        document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.p).classList.add('active');
+      };
+    });
 
-    function addMsg(u, t){
-      const d = document.createElement('div');
-      d.className = 'msg';
-      d.innerHTML = `<b>${u}:</b> ${t}`;
-      chatEl.appendChild(d);
-      chatEl.scrollTop = chatEl.scrollHeight;
+    // Country & Language
+    const cSel=document.getElementById('countrySel'), lSel=document.getElementById('langSel'), rGrid=document.getElementById('roomGrid');
+    Object.keys(countries).forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c==='ALL'?'ALL Countries (ALL)':c;cSel.appendChild(o);});
+    function fillLangs(){
+      lSel.innerHTML='';
+      (countries[cSel.value]||['All Languages']).forEach(l=>{const o=document.createElement('option');o.value=l;o.textContent=l;lSel.appendChild(o);});
+      renderRooms();
     }
-
-    function showBanner(text){
-      bannerEl.textContent = text;
-      bannerEl.classList.add('show');
-      clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => bannerEl.classList.remove('show'), 2600);
-    }
-
-    function renderSeats(){
-      seatsEl.innerHTML = '';
-      seatData.forEach((s, i) => {
-        const div = document.createElement('div');
-        div.className = 'seat' + (i === activeSeat ? ' active' : '');
-        const label = i === activeSeat ? (micOn ? 'Speaking' : 'On Seat') : s.tag;
-        div.innerHTML = `<div class="av">${s.name[0]}</div><div class="name">${s.name}</div><div class="sub">${label}</div>`;
-        div.onclick = () => {
-          activeSeat = i;
-          document.getElementById('roomSub').textContent = `Room #108 • ${s.name} Stage`;
-          document.getElementById('stageAv').textContent = s.name.slice(0,2).toUpperCase();
-          if (!camOn) document.getElementById('stageTitle').textContent = `${s.name} selected • Audio Stage Ready`;
-          renderSeats();
-        };
-        seatsEl.appendChild(div);
+    function renderRooms(){
+      rGrid.innerHTML='';
+      const list=rooms.filter(r=>cSel.value==='ALL'||r.country===cSel.value);
+      document.getElementById('roomCount').textContent=`${list.length} rooms • ${cSel.value}`;
+      list.forEach(r=>{
+        const d=document.createElement('div');
+        d.className='room-card';
+        d.innerHTML=`<b>${r.title}</b><small>${r.country} • ${r.lang}</small><span class="tag">${r.users} live</span>`;
+        d.onclick=()=>openRoom(r);
+        rGrid.appendChild(d);
       });
     }
+    cSel.onchange=fillLangs; lSel.onchange=renderRooms; fillLangs();
 
-    async function toggleMedia(kind){
-      const wantAudio = kind === 'mic' ? !micOn : micOn;
-      const wantVideo = kind === 'cam' ? !camOn : camOn;
-      try {
-        if ((wantAudio || wantVideo) && !stream) {
-          stream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: true, noiseSuppression: true },
-            video: { facingMode: 'user' }
-          });
-        }
-        micOn = wantAudio;
-        camOn = wantVideo;
-        if (stream) {
-          stream.getAudioTracks().forEach(t => t.enabled = micOn);
-          stream.getVideoTracks().forEach(t => t.enabled = camOn);
-        }
-        if (camOn && stream) {
-          camEl.srcObject = stream;
-          camEl.classList.add('active');
-          phEl.style.display = 'none';
-        } else {
-          camEl.classList.remove('active');
-          phEl.style.display = 'block';
-        }
-        micBtn.textContent = 'Mic: ' + (micOn ? 'On' : 'Off');
-        camBtn.textContent = 'Cam: ' + (camOn ? 'On' : 'Off');
-        micBtn.classList.toggle('off', !micOn);
-        camBtn.classList.toggle('off', !camOn);
-        const live = micOn || camOn;
-        statusEl.textContent = live ? 'Live' : 'Offline';
-        statusEl.classList.toggle('live', live);
-        renderSeats();
-      } catch (err) {
-        addMsg('Error', `${err.name || 'MediaError'}: ${err.message || 'Permission block hai'}`);
-      }
+    // Room view
+    const roomListCard=document.getElementById('roomListCard'), roomView=document.getElementById('roomView');
+    const seatsEl=document.getElementById('seats'), chatEl=document.getElementById('chat'), banner=document.getElementById('banner');
+    let activeSeat=0, rkLevel=1, rkCoins=150, stream=null, micOn=false, camOn=false, bTimer=null;
+    const seatNames = Array.from({length: 36}, (_, i) => i === 0 ? 'Host BR' : `Seat ${i + 1}`);
+
+    function openRoom(r){
+      document.getElementById('rvTitle').textContent=`${r.title} (#${r.id})`;
+      document.getElementById('rvSub').textContent=`${r.country} • ${r.lang}`;
+      roomListCard.classList.add('hidden'); roomView.classList.remove('hidden');
+      renderSeats();
+    }
+    document.getElementById('backRooms').onclick=()=>{roomView.classList.add('hidden');roomListCard.classList.remove('hidden');};
+
+    function renderSeats(){
+      seatsEl.innerHTML='';
+      seatNames.forEach((n,i)=>{
+        const d=document.createElement('div');
+        d.className='seat'+(i===activeSeat?' active':'');
+        d.innerHTML=`<div class="av">${i===0?'H':i+1}</div><b>${n}</b><small>${i===activeSeat?(micOn?'Speaking':'On Seat'):'Open'}</small>`;
+        d.onclick=()=>{activeSeat=i;renderSeats();};
+        seatsEl.appendChild(d);
+      });
+    }
+    function addMsg(u,t){
+      const d=document.createElement('div');d.className='msg';d.innerHTML=`<b>${u}:</b> ${t}`;
+      chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;
+    }
+    function showBanner(t){
+      banner.textContent=t;banner.classList.add('show');clearTimeout(bTimer);
+      bTimer=setTimeout(()=>banner.classList.remove('show'),2500);
     }
 
-    micBtn.onclick = () => toggleMedia('mic');
-    camBtn.onclick = () => toggleMedia('cam');
-    document.getElementById('giftBtn').onclick = () => {
-      const txt = `Rose gift sent on ${seatData[activeSeat].name}`;
-      showBanner('🌹 ' + txt);
-      addMsg('Gift', txt);
+    document.getElementById('giftBtn').onclick=()=>{
+      rkCoins+=250;
+      if(rkCoins>=1000){
+        rkCoins=0; rkLevel=rkLevel<5?rkLevel+1:1;
+        showBanner(`🚀 ROCKET LAUNCHED! Level ${rkLevel} Active`);
+        addMsg('Rocket',`Target complete! Rocket Level ${rkLevel} launched.`);
+      } else {
+        showBanner(`🎁 Gift sent (+250) on ${seatNames[activeSeat]}`);
+      }
+      document.getElementById('rkLvl').textContent=`Level ${rkLevel} / 5`;
+      document.getElementById('rkCoins').textContent=`${rkCoins} / 1000`;
+      document.getElementById('rkBar').style.width=`${(rkCoins/1000)*100}%`;
     };
-    document.getElementById('sendBtn').onclick = () => {
-      const inp = document.getElementById('inp');
-      const v = inp.value.trim();
-      if (!v) return;
-      addMsg(seatData[activeSeat].name, v);
-      inp.value = '';
+    document.getElementById('sendBtn').onclick=()=>{
+      const inp=document.getElementById('chatInp');const v=inp.value.trim();if(!v)return;
+      addMsg(seatNames[activeSeat],v);inp.value='';
     };
-    renderSeats();
-  </script>
-</body>
-</html>
+
+    async function toggleMedia(kind){
+      const wantA=kind==='mic'?!micOn:micOn, wantV=kind==='cam'?!camOn:camOn;
+      try{
+        if((wantA||wantV)&&!stream) stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
+        micOn=wantA; camOn=wantV;
+        if(stream){stream.getAudioTracks().forEach(t=>t.enabled=micOn);stream.getVideoTracks().forEach(t=>t.enabled=camOn);}
+        const cam=document.getElementById('cam'), ph=document.getElementById('ph');
+        cam.srcObject=camOn?stream:null; cam.classList.toggle('show',camOn); ph.style.display=camOn?'none':'block';
+        micBtn.textContent='Mic: '+(micOn?'On':'Off'); camBtn.textContent='Cam: '+(camOn?'On':'Off');
+        const st=document.getElementById('liveStatus'); st.textContent=(micOn||camOn)?'Live':'Offline'; st.classList.toggle('live',micOn||camOn);
+        renderSeats();
+      }catch(e){addMsg('Error',`${e.name}: ${e.message||'Permission allow karein'}`);}
+    }
+    micBtn.onclick=()=>toggleMedia('mic'); camBtn.onclick=()=>toggleMedia('cam');
+
+    // VIP 1-25
+    const vipGrid=document.getElementById('vipGri
