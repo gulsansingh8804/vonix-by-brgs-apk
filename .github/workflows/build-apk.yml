@@ -372,7 +372,7 @@
     const roomListCard=document.getElementById('roomListCard'), roomView=document.getElementById('roomView');
     const seatsEl=document.getElementById('seats'), chatEl=document.getElementById('chat'), banner=document.getElementById('banner');
     let activeSeat=0, rkLevel=1, rkCoins=150, stream=null, micOn=false, camOn=false, bTimer=null;
-    const seatNames=Array.from({length:36},(_,i)=>i===0?'Host BR':`Seat ${i+1}`);
+    const seatNames = Array.from({length: 36}, (_, i) => i === 0 ? 'Host BR' : `Seat ${i + 1}`);
 
     function openRoom(r){
       document.getElementById('rvTitle').textContent=`${r.title} (#${r.id})`;
@@ -435,4 +435,4 @@
     micBtn.onclick=()=>toggleMedia('mic'); camBtn.onclick=()=>toggleMedia('cam');
 
     // VIP 1-25
-    const vipGrid=document.getElementById('vipGrid'), vipDesc=do
+    const vipGrid=document.getElementById('vipGri
