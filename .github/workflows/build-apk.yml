@@ -22,21 +22,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Verify Android project & gradlew
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Generate Gradle Wrapper if missing
         run: |
-          pwd
-          ls -la
-          ls -la android || true
-          if [ ! -f "android/gradlew" ]; then
-            echo "ERROR: android/gradlew missing in repo. Push full android/ folder first."
-            exit 1
+          cd android
+          if [ ! -f "gradlew" ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
           fi
-          chmod +x android/gradlew
+          chmod +x gradlew
 
       - name: Build Debug APK
         run: |
           cd android
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
