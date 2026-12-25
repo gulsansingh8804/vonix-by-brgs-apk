@@ -22,10 +22,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Grant execute permission for gradlew
+      - name: Verify Android project & gradlew
         run: |
-          cd android
-          chmod +x gradlew
+          pwd
+          ls -la
+          ls -la android || true
+          if [ ! -f "android/gradlew" ]; then
+            echo "ERROR: android/gradlew missing in repo. Push full android/ folder first."
+            exit 1
+          fi
+          chmod +x android/gradlew
 
       - name: Build Debug APK
         run: |
